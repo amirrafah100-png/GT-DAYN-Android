@@ -12,18 +12,18 @@ jobs:
       - name: Get source
         uses: actions/checkout@v4
 
+      - name: Extract project zip
+        run: |
+          for z in *.zip; do unzip -oq "$z"; done
+          # امنع تشغيل نسخة workflow داخل الـ zip (فيها مسار خاطئ)
+          rm -f .github/workflows/android.yml
+
       - name: Locate Gradle project
         run: |
-          echo "--- ملفات الجذر ---"
-          ls -la
           SETTINGS=$(find . -name settings.gradle.kts -not -path "*/build/*" | head -1)
           echo "settings found at: $SETTINGS"
-          if [ -z "$SETTINGS" ]; then
-            echo "لم يتم العثور على settings.gradle.kts"
-            exit 1
-          fi
-          DIR=$(dirname "$SETTINGS")
-          echo "PROJECT_DIR=$DIR" >> $GITHUB_ENV
+          if [ -z "$SETTINGS" ]; then exit 1; fi
+          echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> $GITHUB_ENV
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
