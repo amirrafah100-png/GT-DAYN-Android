@@ -24,21 +24,11 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        shell: bash
-        run: |
-          set -o pipefail
-          gradle assembleDebug --stacktrace 2>&1 | tee build.log
-
-      - name: Show errors in summary
-        if: failure()
-        run: |
-          echo "## أخطاء البناء" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          grep -E "^e: |What went wrong|Execution failed" -A6 build.log | head -80 >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+        working-directory: GT-DAYN-Android
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: gtdayn-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: GT-DAYN-Android/app/build/outputs/apk/debug/*.apk
