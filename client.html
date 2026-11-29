@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Client Portal</title>
+<style>
+  :root {
+    --bg: #f1f4f9; --card: #ffffff; --ink: #0f172a; --muted: #5b6678; --line: #e2e8f0; --soft: #f6f8fb;
+    --brand: #0f766e; --brand-ink: #ffffff; --good: #0f766e; --bad: #dc2626; --warn: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a101c; --card: #111b2c; --ink: #e6ecf5; --muted: #94a3b8; --line: #1e2a3e; --soft: #0d1626;
+      --brand: #2dd4bf; --brand-ink: #00201c; --good: #2dd4bf; --bad: #f87171; --warn: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 16px; max-width: 860px; margin: 0 auto; }
+  header .who { flex: 1; min-width: 0; }
+  header h1 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .logo { width: 40px; height: 40px; flex: none; border-radius: 12px; background: linear-gradient(135deg, #0f766e, #0b3b4a); }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .kpi { background: var(--soft); border-radius: 14px; padding: 12px 14px; }
+  .kpi .label { color: var(--muted); font-size: 13px; }
+  .kpi .val { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input, button { font: inherit; border-radius: 12px; border: 1px solid var(--line); padding: 10px 14px; background: var(--card); color: var(--ink); }
+  button { background: var(--brand); color: var(--brand-ink); border: 0; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--bad); border: 1px solid var(--line); }
+  button.small { padding: 6px 12px; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .muted { color: var(--muted); }
+  .err { color: var(--bad); min-height: 1.5em; margin: 8px 0 0; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: start; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; }
+  td.num, th.num { text-align: end; white-space: nowrap; }
+  tfoot td { border-bottom: 0; font-weight: 600; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+  .pill.late { color: var(--warn); } .pill.ok { color: var(--good); }
+  .banner { border-radius: 14px; padding: 12px 14px; background: var(--soft); margin-bottom: 12px; }
+  .banner.good { color: var(--good); font-weight: 600; } .banner.bad { color: var(--bad); font-weight: 600; }
+  .sigbox { position: relative; border: 1.5px dashed var(--line); border-radius: 14px; background: #fff; touch-action: none; }
+  .sigbox canvas { display: block; width: 100%; height: 180px; border-radius: 14px; cursor: crosshair; }
+  .sigbox .hint { position: absolute; inset: auto 0 10px; text-align: center; color: #94a3b8; font-size: 13px; pointer-events: none; }
+  .list { display: grid; gap: 10px; }
+  .inv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+  .inv .t { font-weight: 600; overflow-wrap: anywhere; }
+  .inv .m { color: var(--muted); font-size: 13px; }
+  .inv .amt { text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .inv .act { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+  .inv.settled { opacity: .7; }
+  .hidden { display: none !important; }
+  .center { text-align: center; padding: 40px 18px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 32px; }
+  @media print { .no-print { display: none !important; } body { background: #fff; } .card { break-inside: avoid; border-color: #ddd; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true"></div>
+  <div class="who">
+    <h1 id="biz">…</h1>
+    <div class="sub" id="bizSub"></div>
+  </div>
+  <div class="row no-print">
+    <button class="ghost small" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="card center" id="loading"><span class="muted" data-i18n="loading">Loading…</span></section>
+  <section class="card center hidden" id="invalid">
+    <h2 data-i18n="invalidTitle">This link isn't valid</h2>
+    <p class="muted" data-i18n="invalidHint">It may have expired or been revoked. Ask the sender for a new link.</p>
+  </section>
+
+  <!-- ===== كشف الحساب ===== -->
+  <section id="statement" class="hidden">
+    <div class="card">
+      <h2 id="stTitle"></h2>
+      <div class="grid" id="kpis"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="invoices">Invoices &amp; installments</h2>
+      <div id="items" class="list"></div>
+      <p class="err" id="payErr"></p>
+    </div>
+    <div class="card" id="paysCard">
+      <h2 data-i18n="payments">Payments received</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th data-i18n="date">Date</th><th data-i18n="item">Item</th><th class="num" data-i18n="amount">Amount</th></tr></thead>
+        <tbody id="pays"></tbody>
+      </table></div>
+    </div>
+    <div class="row no-print"><button class="ghost" type="button" onclick="print()" data-i18n="print">Print / PDF</button></div>
+  </section>
+
+  <!-- ===== عرض السعر ===== -->
+  <section id="quote" class="hidden">
+    <div class="card">
+      <div id="qBanner"></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div>
+          <h2 style="margin-bottom:4px"><span data-i18n="quote">Quote</span> <span id="qNum"></span></h2>
+          <div class="muted" id="qFor"></div>
+        </div>
+        <div class="muted" id="qValid" style="text-align:end"></div>
+      </div>
+      <div class="table-wrap" style="margin-top:12px"><table>
+        <thead><tr><th data-i18n="desc">Description</th><th class="num" data-i18n="qty">Qty</th><th class="num" data-i18n="price">Price</th><th class="num" data-i18n="total">Total</th></tr></thead>
+        <tbody id="qItems"></tbody>
+        <tfoot id="qFoot"></tfoot>
+      </table></div>
+      <p class="muted" id="qTaxNote"></p>
+      <p id="qNotes" style="white-space:pre-wrap"></p>
+    </div>
+
+    <div class="card hidden" id="planCard">
+      <h2 data-i18n="plan">Payment plan</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th data-i18n="due">Due</th><th class="num" data-i18n="amount">Amount</th></tr></thead>
+        <tbody id="plan"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card no-print hidden" id="signCard">
+      <h2 data-i18n="signTitle">Accept &amp; sign</h2>
+      <p class="muted" data-i18n="signHint">Type your full name and sign below. Accepting creates the invoice(s) shown above.</p>
+      <input id="signName" autocomplete="name" maxlength="120" style="width:100%;margin-bottom:10px" aria-label="Full name">
+      <div class="sigbox"><canvas id="pad" aria-label="Signature pad"></canvas><div class="hint" id="padHint" data-i18n="padHint">Sign here with your finger or mouse</div></div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" id="acceptBtn" data-i18n="accept">Accept &amp; sign</button>
+        <button type="button" class="ghost" id="clearBtn" data-i18n="clear">Clear</button>
+        <span style="flex:1"></span>
+        <button type="button" class="danger" id="declineBtn" data-i18n="decline">Decline</button>
+      </div>
+      <p class="err" id="signErr"></p>
+    </div>
+    <div class="row no-print"><button class="ghost" type="button" onclick="print()" data-i18n="print">Print / PDF</button></div>
+  </section>
+</main>
+<footer data-i18n="footer">Secure link · powered by GT-DAYN</footer>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://skkvhplchwxjdaoxoacw.supabase.co";
+  const PUBLIC_KEY = "sb_publishable_M94vRMvLxnbjVbSJ5E1Fqw_gvugmIYO";
+
+  const T = {
+    en: {
+      loading: "Loading…", invalidTitle: "This link isn't valid", invalidHint: "It may have expired or been revoked. Ask the sender for a new link.",
+      statementFor: "Statement for {0}", youOwe: "Balance due", overdue: "Overdue", weOwe: "Credit in your favour",
+      invoices: "Invoices & installments", item: "Item", due: "Due", amount: "Amount", paid: "Paid", remaining: "Remaining",
+      payments: "Payments received", date: "Date", print: "Print / PDF", pay: "Pay now", paidPill: "Paid", latePill: "Overdue", credit: "Credit",
+      quote: "Quote", quoteFor: "Prepared for {0}", validUntil: "Valid until {0}", desc: "Description", qty: "Qty", price: "Price", total: "Total",
+      subtotal: "Subtotal", tax: "Tax {0}%", plan: "Payment plan", signTitle: "Accept & sign",
+      signHint: "Type your full name and sign below. Accepting creates the invoice(s) shown above.", namePh: "Full name",
+      padHint: "Sign here with your finger or mouse", accept: "Accept & sign", clear: "Clear", decline: "Decline",
+      needName: "Please type your full name.", needSig: "Please draw your signature.", confirmDecline: "Decline this quote?",
+      accepted: "Accepted and signed by {0} on {1}. Thank you!", declined: "This quote was declined.", expired: "This quote has expired. Ask for an updated one.",
+      viewStatement: "View your statement & pay", failed: "Something went wrong. Please try again.", noPay: "Online payment isn't enabled yet — contact the sender.",
+      vat: "VAT {0}", footer: "Secure link · powered by GT-DAYN", noItems: "Nothing here yet.",
+    },
+    ar: {
+      loading: "جارٍ التحميل…", invalidTitle: "هذا الرابط غير صالح", invalidHint: "ربما انتهت صلاحيته أو أُلغي. اطلب رابطاً جديداً من المرسل.",
+      statementFor: "كشف حساب {0}", youOwe: "المستحق عليك", overdue: "متأخر", weOwe: "رصيد لصالحك",
+      invoices: "الفواتير والأقساط", item: "البند", due: "الاستحقاق", amount: "المبلغ", paid: "المدفوع", remaining: "المتبقي",
+      payments: "الدفعات المستلمة", date: "التاريخ", print: "طباعة / PDF", pay: "ادفع الآن", paidPill: "مدفوع", latePill: "متأخر", credit: "رصيد",
+      quote: "عرض سعر", quoteFor: "مُعدّ لـ {0}", validUntil: "صالح حتى {0}", desc: "الوصف", qty: "الكمية", price: "السعر", total: "الإجمالي",
+      subtotal: "المجموع الفرعي", tax: "الضريبة {0}%", plan: "خطة الدفع", signTitle: "الموافقة والتوقيع",
+      signHint: "اكتب اسمك الكامل ووقّع في الأسفل. الموافقة تُنشئ الفاتورة أو الأقساط المبينة أعلاه.", namePh: "الاسم الكامل",
+      padHint: "وقّع هنا بإصبعك أو بالماوس", accept: "موافق وأوقّع", clear: "مسح", decline: "رفض",
+      needName: "اكتب اسمك الكامل من فضلك.", needSig: "ارسم توقيعك من فضلك.", confirmDecline: "هل تريد رفض هذا العرض؟",
+      accepted: "تمت الموافقة والتوقيع باسم {0} بتاريخ {1}. شكراً لك!", declined: "تم رفض هذا العرض.", expired: "انتهت صلاحية هذا العرض. اطلب عرضاً محدّثاً.",
+      viewStatement: "اعرض كشف حسابك وادفع", failed: "حدث خطأ، حاول مرة أخرى.", noPay: "الدفع الإلكتروني غير مفعّل بعد — تواصل مع المرسل.",
+      vat: "الرقم الضريبي {0}", footer: "رابط آمن · GT-DAYN", noItems: "لا يوجد شيء بعد.",
+    },
+    tr: {
+      loading: "Yükleniyor…", invalidTitle: "Bu bağlantı geçerli değil", invalidHint: "Süresi dolmuş veya iptal edilmiş olabilir. Gönderenden yeni bir bağlantı isteyin.",
+      statementFor: "{0} hesap ekstresi", youOwe: "Ödenecek bakiye", overdue: "Gecikmiş", weOwe: "Lehinize alacak",
+      invoices: "Faturalar ve taksitler", item: "Kalem", due: "Vade", amount: "Tutar", paid: "Ödenen", remaining: "Kalan",
+      payments: "Alınan ödemeler", date: "Tarih", print: "Yazdır / PDF", pay: "Şimdi öde", paidPill: "Ödendi", latePill: "Gecikmiş", credit: "Alacak",
+      quote: "Teklif", quoteFor: "{0} için hazırlandı", validUntil: "{0} tarihine kadar geçerli", desc: "Açıklama", qty: "Adet", price: "Fiyat", total: "Toplam",
+      subtotal: "Ara toplam", tax: "Vergi %{0}", plan: "Ödeme planı", signTitle: "Onayla ve imzala",
+      signHint: "Tam adınızı yazın ve aşağıya imzalayın. Onay, yukarıdaki fatura(lar)ı oluşturur.", namePh: "Ad soyad",
+      padHint: "Parmağınızla veya fareyle buraya imzalayın", accept: "Onayla ve imzala", clear: "Temizle", decline: "Reddet",
+      needName: "Lütfen tam adınızı yazın.", needSig: "Lütfen imzanızı çizin.", confirmDecline: "Bu teklif reddedilsin mi?",
+      accepted: "{0} tarafından {1} tarihinde onaylandı ve imzalandı. Teşekkürler!", declined: "Bu teklif reddedildi.", expired: "Bu teklifin süresi doldu. Güncel bir teklif isteyin.",
+      viewStatement: "Ekstrenizi görün ve ödeyin", failed: "Bir şeyler ters gitti. Tekrar deneyin.", noPay: "Çevrimiçi ödeme henüz etkin değil — gönderenle iletişime geçin.",
+      vat: "VKN {0}", footer: "Güvenli bağlantı · GT-DAYN", noItems: "Henüz bir şey yok.",
+    },
+  };
+  const LANGS = ["en", "ar", "tr"];
+  const saved = (() => { try { return localStorage.getItem("gtdayn_lang"); } catch { return null; } })();
+  const nav = (navigator.language || "en").slice(0, 2);
+  let lang = LANGS.includes(saved) ? saved : LANGS.includes(nav) ? nav : "en";
+  const t = (k, ...a) => (T[lang][k] ?? T.en[k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i] ?? "");
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const locale = () => (lang === "ar" ? "ar-u-nu-latn" : lang === "tr" ? "tr-TR" : "en-US");
+  const money = (v, cur) => {
+    try { return new Intl.NumberFormat(locale(), { style: "currency", currency: cur || "USD" }).format(Number(v) || 0); }
+    catch { return `${(Number(v) || 0).toFixed(2)} ${esc(cur)}`; }
+  };
+  const fmtDate = (d) => {
+    if (!d) return "—";
+    const x = new Date(String(d).length <= 10 ? d + "T00:00:00Z" : d);
+    return isNaN(x) ? esc(d) : x.toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+  };
+
+  // ---------- routing: #s=<token> كشف حساب، #q=<token> عرض سعر ----------
+  const params = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  const sToken = params.get("s"), qToken = params.get("q");
+  let data = null, mode = qToken ? "quote" : sToken ? "statement" : null;
+
+  async function api(body) {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/client-portal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: PUBLIC_KEY },
+      body: JSON.stringify(body),
+    });
+    const out = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, body: out };
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+    $("signName").placeholder = t("namePh");
+    $("langBtn").textContent = { en: "العربية", ar: "Türkçe", tr: "English" }[lang];
+    if (data) render();
+  }
+  $("langBtn").onclick = () => {
+    lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+    try { localStorage.setItem("gtdayn_lang", lang); } catch {}
+    applyLang();
+  };
+
+  function show(id) {
+    ["loading", "invalid", "statement", "quote"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+  }
+  function header(biz, vat) {
+    $("biz").textContent = biz || "GT-DAYN";
+    $("bizSub").textContent = vat ? t("vat", vat) : "";
+    document.title = biz || "GT-DAYN";
+  }
+
+  // ---------- كشف الحساب ----------
+  function renderStatement() {
+    const d = data;
+    header(d.business, d.business_vat);
+    $("stTitle").textContent = t("statementFor", d.client);
+    const sums = {};
+    for (const it of d.items) {
+      const s = (sums[it.currency] ??= { owe: 0, late: 0, credit: 0 });
+      if (it.direction === "you_owe") { s.owe += Math.max(0, it.remaining); if (it.overdue) s.late += it.remaining; }
+      else s.credit += Math.max(0, it.remaining);
+    }
+    const k = [];
+    for (const [cur, s] of Object.entries(sums)) {
+      k.push(`<div class="kpi"><div class="label">${t("youOwe")}</div><div class="val">${money(s.owe, cur)}</div></div>`);
+      if (s.late > 0) k.push(`<div class="kpi"><div class="label">${t("overdue")}</div><div class="val" style="color:var(--warn)">${money(s.late, cur)}</div></div>`);
+      if (s.credit > 0) k.push(`<div class="kpi"><div class="label">${t("weOwe")}</div><div class="val" style="color:var(--good)">${money(s.credit, cur)}</div></div>`);
+    }
+    $("kpis").innerHTML = k.join("") || `<p class="muted">${t("noItems")}</p>`;
+
+    const rows = [...d.items].sort((a, b) => (b.remaining > 0) - (a.remaining > 0) || String(a.due_date || a.date).localeCompare(String(b.due_date || b.date)));
+    $("items").innerHTML = rows.length ? rows.map((it) => {
+      const settled = it.remaining <= 0;
+      const pill = it.direction === "we_owe" ? `<span class="pill ok">${t("credit")}</span>`
+        : settled ? `<span class="pill ok">${t("paidPill")}</span>`
+        : it.overdue ? `<span class="pill late">${t("latePill")}</span>` : "<span></span>";
+      const btn = it.direction === "you_owe" && !settled && (it.pay_url || d.can_pay)
+        ? `<button class="small no-print" type="button" data-pay="${esc(it.id)}">${t("pay")}</button>` : "";
+      return `<div class="inv${settled ? " settled" : ""}">
+        <div class="t">${esc(it.note || "—")}</div><div class="amt">${money(it.remaining, it.currency)}</div>
+        <div class="m">${t("due")}: ${fmtDate(it.due_date)}</div>
+        <div class="m" style="text-align:end">${t("amount")} ${money(it.amount, it.currency)}${it.paid > 0 ? ` · ${t("paid")} ${money(it.paid, it.currency)}` : ""}</div>
+        <div class="act">${pill}${btn}</div></div>`;
+    }).join("") : `<p class="muted">${t("noItems")}</p>`;
+
+    const byId = Object.fromEntries(d.items.map((i) => [i.id, i]));
+    $("paysCard").classList.toggle("hidden", !d.payments.length);
+    $("pays").innerHTML = d.payments.map((p) => `<tr><td>${fmtDate(p.date)}</td><td>${esc(byId[p.debt_id]?.note || p.note || "—")}</td>
+      <td class="num">${money(p.amount, byId[p.debt_id]?.currency)}</td></tr>`).join("");
+
+    $("items").querySelectorAll("[data-pay]").forEach((b) => (b.onclick = () => pay(b, b.dataset.pay)));
+  }
+
+  async function pay(btn, debtId) {
+    const it = data.items.find((i) => i.id === debtId);
+    if (it?.pay_url) { location.href = it.pay_url; return; }
+    btn.disabled = true; $("payErr").textContent = "";
+    try {
+      const r = await api({ action: "pay", token: sToken, debt_id: debtId });
+      if (r.ok && r.body.url) { location.href = r.body.url; return; }
+      $("payErr").textContent = r.body.error === "payments_not_enabled" ? t("noPay") : t("failed");
+    } catch { $("payErr").textContent = t("failed"); }
+    btn.disabled = false;
+  }
+
+  // ---------- عرض السعر ----------
+  function planRows(q) {
+    const n = Math.max(1, Math.min(60, q.installments || 1));
+    const dig = new Intl.NumberFormat("en", { style: "currency", currency: q.currency }).resolvedOptions().maximumFractionDigits ?? 2;
+    const unit = Math.pow(10, 3 - dig);
+    const base = Math.floor(q.total_milli / unit / n) * unit;
+    const first = /^\d{4}-\d{2}-\d{2}$/.test(q.first_due || "") ? q.first_due : new Date().toISOString().slice(0, 10);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const due = new Date(first + "T00:00:00Z");
+      due.setUTCDate(due.getUTCDate() + i * (q.interval_days || 30));
+      out.push({ n: i + 1, due: due.toISOString().slice(0, 10), amount: (i === n - 1 ? q.total_milli - base * (n - 1) : base) / 1000 });
+    }
+    return out;
+  }
+
+  function renderQuote() {
+    const q = data;
+    header(q.business, q.business_vat);
+    $("qNum").textContent = q.number;
+    $("qFor").innerHTML = esc(t("quoteFor", q.client_name)) + (q.client_vat ? ` · ${esc(t("vat", q.client_vat))}` : "");
+    $("qValid").textContent = q.valid_until ? t("validUntil", fmtDate(q.valid_until)) : fmtDate(q.created_at);
+    $("qItems").innerHTML = (q.items || []).map((it) => {
+      const qty = Number(it.qty ?? 1), price = Number(it.price ?? 0);
+      return `<tr><td>${esc(it.desc)}</td><td class="num">${qty.toLocaleString(locale())}</td><td class="num">${money(price, q.currency)}</td><td class="num">${money(qty * price, q.currency)}</td></tr>`;
+    }).join("");
+    $("qFoot").innerHTML =
+      `<tr><td colspan="3" class="num muted">${t("subtotal")}</td><td class="num">${money(q.subtotal_milli / 1000, q.currency)}</td></tr>` +
+      `<tr><td colspan="3" class="num muted">${t("tax", Number(q.tax_percent).toLocaleString(locale()))}</td><td class="num">${money(q.tax_milli / 1000, q.currency)}</td></tr>` +
+      `<tr><td colspan="3" class="num">${t("total")}</td><td class="num" style="font-size:17px">${money(q.total_milli / 1000, q.currency)}</td></tr>`;
+    $("qTaxNote").textContent = q.tax_note || "";
+    $("qNotes").textContent = q.notes || "";
+
+    const plan = planRows(q);
+    $("planCard").classList.toggle("hidden", plan.length < 2);
+    $("plan").innerHTML = plan.map((p) => `<tr><td>${p.n}</td><td>${fmtDate(p.due)}</td><td class="num">${money(p.amount, q.currency)}</td></tr>`).join("");
+
+    const ban = $("qBanner");
+    const open = q.status === "sent" && !q.expired;
+    $("signCard").classList.toggle("hidden", !open);
+    if (q.status === "accepted") {
+      ban.innerHTML = `<div class="banner good">${esc(t("accepted", q.signed_name || "", fmtDate(q.signed_at)))}</div>` +
+        (q.statement_token ? `<div class="row no-print" style="margin-bottom:12px"><a href="#s=${esc(q.statement_token)}"><button type="button">${t("viewStatement")}</button></a></div>` : "");
+    } else if (q.status === "declined") ban.innerHTML = `<div class="banner bad">${t("declined")}</div>`;
+    else if (q.expired) ban.innerHTML = `<div class="banner bad">${t("expired")}</div>`;
+    else ban.innerHTML = "";
+  }
+
+  // ---------- لوحة التوقيع ----------
+  const pad = $("pad"), ctx = pad.getContext("2d");
+  let drawing = false, inked = false, last = null;
+  function sizePad() {
+    const r = pad.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width) return;
+    const keep = inked ? pad.toDataURL() : null;
+    pad.width = r.width * dpr; pad.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#0f172a";
+    if (keep) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = keep; }
+  }
+  const pt = (e) => { const r = pad.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  pad.addEventListener("pointerdown", (e) => { drawing = true; last = pt(e); pad.setPointerCapture(e.pointerId); e.preventDefault(); });
+  pad.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const p = pt(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p; inked = true; $("padHint").classList.add("hidden");
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((ev) => pad.addEventListener(ev, () => (drawing = false)));
+  $("clearBtn").onclick = () => { ctx.clearRect(0, 0, pad.width, pad.height); inked = false; $("padHint").classList.remove("hidden"); };
+  window.addEventListener("resize", sizePad);
+
+  function signatureData() {
+    // تصغير التوقيع لحجم صغير قبل الإرسال
+    const out = document.createElement("canvas");
+    const w = Math.min(600, pad.width), h = Math.round(w * pad.height / pad.width);
+    out.width = w; out.height = h;
+    const c = out.getContext("2d");
+    c.fillStyle = "#fff"; c.fillRect(0, 0, w, h); c.drawImage(pad, 0, 0, w, h);
+    return out.toDataURL("image/png");
+  }
+
+  async function submit(accept) {
+    const name = $("signName").value.trim();
+    $("signErr").textContent = "";
+    if (accept && name.length < 2) { $("signErr").textContent = t("needName"); $("signName").focus(); return; }
+    if (accept && !inked) { $("signErr").textContent = t("needSig"); return; }
+    if (!accept && !confirm(t("confirmDecline"))) return;
+    $("acceptBtn").disabled = $("declineBtn").disabled = true;
+    try {
+      const r = await api({ action: "sign", token: qToken, accept, name, signature: accept ? signatureData() : undefined });
+      if (r.ok) {
+        data = { ...data, status: r.body.status, signed_name: name, signed_at: new Date().toISOString(), statement_token: r.body.statement_token };
+        render();
+        scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (r.status === 409 || r.status === 410) { await load(); return; }
+      $("signErr").textContent = r.body.error === "signature_required" ? t("needSig") : t("failed");
+    } catch { $("signErr").textContent = t("failed"); }
+    $("acceptBtn").disabled = $("declineBtn").disabled = false;
+  }
+  $("acceptBtn").onclick = () => submit(true);
+  $("declineBtn").onclick = () => submit(false);
+
+  function render() {
+    if (mode === "statement") { show("statement"); renderStatement(); }
+    else { show("quote"); renderQuote(); requestAnimationFrame(sizePad); }
+  }
+
+  async function load() {
+    const p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+    const s = p.get("s"), q = p.get("q");
+    mode = q ? "quote" : s ? "statement" : null;
+    if (!mode) { show("invalid"); return; }
+    show("loading");
+    try {
+      const r = await api({ action: mode, token: q || s });
+      if (!r.ok) { show("invalid"); return; }
+      data = r.body;
+      render();
+    } catch { show("invalid"); }
+  }
+  // التنقّل من العرض المقبول إلى كشف الحساب
+  window.addEventListener("hashchange", () => location.reload());
+
+  applyLang();
+  load();
+})();
+</script>
+</body>
+</html>
