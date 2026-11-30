@@ -1,29 +1,47 @@
-name: Build APK
+name: Build & publish Balanzo
 
+# كل ما ترفع ملف zip جديد:
+#  1) يبني الـ APK من أحدث نسخة ويضعه في Releases برابط تنزيل مباشر ثابت
+#  2) ينشر صفحات البوابة (العميل، الخصوصية، الشروط، لوحة المطور) على GitHub Pages
 on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: balanzo-publish
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - name: Get source
         uses: actions/checkout@v4
 
-      - name: Extract project zip
+      - name: Extract newest project zip
         run: |
-          for z in *.zip; do unzip -oq "$z"; done
-          # امنع تشغيل نسخة workflow داخل الـ zip (فيها مسار خاطئ)
-          rm -f .github/workflows/android.yml
-
-      - name: Locate Gradle project
-        run: |
-          SETTINGS=$(find . -name settings.gradle.kts -not -path "*/build/*" | head -1)
-          echo "settings found at: $SETTINGS"
-          if [ -z "$SETTINGS" ]; then exit 1; fi
+          Z=$(ls GT-DAYN-Android-v*.zip | sort -V | tail -1)
+          echo "Using $Z"
+          mkdir -p work && unzip -oq "$Z" -d work
+          SETTINGS=$(find work -name settings.gradle.kts -not -path "*/build/*" | head -1)
+          if [ -z "$SETTINGS" ]; then echo "settings.gradle.kts not found"; exit 1; fi
           echo "PROJECT_DIR=$(dirname "$SETTINGS")" >> $GITHUB_ENV
+
+      - name: Read version
+        id: ver
+        run: |
+          V=$(grep -oP 'versionName = "\K[^"]+' "$PROJECT_DIR/app/build.gradle.kts")
+          C=$(grep -oP 'versionCode = \K[0-9]+' "$PROJECT_DIR/app/build.gradle.kts")
+          echo "version=$V" >> $GITHUB_OUTPUT
+          echo "CODE=$C" >> $GITHUB_ENV
+          echo "VERSION=$V" >> $GITHUB_ENV
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -36,12 +54,45 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Build APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --stacktrace
 
-      - name: Upload APK
+      - name: Prepare files
+        run: |
+          mkdir -p out
+          cp "$PROJECT_DIR"/app/build/outputs/apk/debug/*.apk out/Balanzo.apk
+          cp -r "$PROJECT_DIR/accountant-portal" site
+          touch site/.nojekyll
+
+      - name: Publish APK to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: Balanzo ${{ env.VERSION }} (${{ env.CODE }})
+          body: "نزّل Balanzo.apk وثبّته فوق النسخة القديمة — بياناتك بتضل محفوظة."
+          files: out/Balanzo.apk
+          make_latest: true
+          overwrite_files: true
+
+      - name: Keep a copy as build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: gtdayn-debug-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          name: Balanzo-${{ env.VERSION }}
+          path: out/Balanzo.apk
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy pages
+        id: deploy
+        uses: actions/deploy-pages@v4
