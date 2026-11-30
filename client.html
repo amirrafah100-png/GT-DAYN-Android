@@ -30,6 +30,9 @@
   .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
   .kpi { background: var(--soft); border-radius: 14px; padding: 12px 14px; }
   .bank { display: grid; gap: 8px; }
+  a.pp { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; background: #ffc439; color: #111; font-weight: 700; border-radius: 12px; padding: 6px 12px; font-size: 13px; white-space: nowrap; }
+  a.pp.big { padding: 10px 16px; font-size: 15px; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .bank .f { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
   .bank .f .k { color: var(--muted); font-size: 12px; }
   .bank .f .v { font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
@@ -137,6 +140,7 @@
       <p id="qNotes" style="white-space:pre-wrap"></p>
     </div>
 
+    <div class="card hidden no-print" id="qPayPal"></div>
     <div class="card hidden" id="qBankCard">
       <h2 data-i18n="bankTitle">Pay by bank transfer</h2>
       <p class="muted" style="margin-top:-6px" data-i18n="bankHint">No fees. Use the reference so we can match your payment.</p>
@@ -187,7 +191,7 @@
       accepted: "Accepted and signed by {0} on {1}. Thank you!", declined: "This quote was declined.", expired: "This quote has expired. Ask for an updated one.",
       viewStatement: "View your statement & pay", failed: "Something went wrong. Please try again.", noPay: "Online payment isn't enabled yet — contact the sender.",
       vat: "VAT {0}", footer: "Secure link · powered by GT-DAYN", noItems: "Nothing here yet.",
-      bankTitle: "Pay by bank transfer", bankHint: "No fees. Use the reference so we can match your payment.", holder: "Account holder", bankName: "Bank", iban: "IBAN", reference: "Reference", copy: "Copy", copied: "Copied ✓",
+      bankTitle: "Pay by bank transfer", bankHint: "No fees. Use the reference so we can match your payment.", holder: "Account holder", bankName: "Bank", iban: "IBAN", reference: "Reference", copy: "Copy", copied: "Copied ✓", ppPay: "PayPal", ppTitle: "Pay with PayPal", ppHint: "Pays {0} to {1} via PayPal (card or PayPal balance).",
     },
     ar: {
       loading: "جارٍ التحميل…", invalidTitle: "هذا الرابط غير صالح", invalidHint: "ربما انتهت صلاحيته أو أُلغي. اطلب رابطاً جديداً من المرسل.",
@@ -202,7 +206,7 @@
       accepted: "تمت الموافقة والتوقيع باسم {0} بتاريخ {1}. شكراً لك!", declined: "تم رفض هذا العرض.", expired: "انتهت صلاحية هذا العرض. اطلب عرضاً محدّثاً.",
       viewStatement: "اعرض كشف حسابك وادفع", failed: "حدث خطأ، حاول مرة أخرى.", noPay: "الدفع الإلكتروني غير مفعّل بعد — تواصل مع المرسل.",
       vat: "الرقم الضريبي {0}", footer: "رابط آمن · GT-DAYN", noItems: "لا يوجد شيء بعد.",
-      bankTitle: "الدفع بتحويل بنكي", bankHint: "بدون عمولة. اكتب المرجع في وصف التحويل حتى نطابق دفعتك.", holder: "اسم صاحب الحساب", bankName: "البنك", iban: "IBAN", reference: "المرجع", copy: "نسخ", copied: "تم النسخ ✓",
+      bankTitle: "الدفع بتحويل بنكي", bankHint: "بدون عمولة. اكتب المرجع في وصف التحويل حتى نطابق دفعتك.", holder: "اسم صاحب الحساب", bankName: "البنك", iban: "IBAN", reference: "المرجع", copy: "نسخ", copied: "تم النسخ ✓", ppPay: "PayPal", ppTitle: "الدفع عبر PayPal", ppHint: "تدفع {0} إلى {1} عبر PayPal (بطاقة أو رصيد PayPal).",
     },
     tr: {
       loading: "Yükleniyor…", invalidTitle: "Bu bağlantı geçerli değil", invalidHint: "Süresi dolmuş veya iptal edilmiş olabilir. Gönderenden yeni bir bağlantı isteyin.",
@@ -217,7 +221,7 @@
       accepted: "{0} tarafından {1} tarihinde onaylandı ve imzalandı. Teşekkürler!", declined: "Bu teklif reddedildi.", expired: "Bu teklifin süresi doldu. Güncel bir teklif isteyin.",
       viewStatement: "Ekstrenizi görün ve ödeyin", failed: "Bir şeyler ters gitti. Tekrar deneyin.", noPay: "Çevrimiçi ödeme henüz etkin değil — gönderenle iletişime geçin.",
       vat: "VKN {0}", footer: "Güvenli bağlantı · GT-DAYN", noItems: "Henüz bir şey yok.",
-      bankTitle: "Havale / EFT ile öde", bankHint: "Komisyonsuz. Ödemenizi eşleştirebilmemiz için açıklamaya referansı yazın.", holder: "Hesap sahibi", bankName: "Banka", iban: "IBAN", reference: "Referans", copy: "Kopyala", copied: "Kopyalandı ✓",
+      bankTitle: "Havale / EFT ile öde", bankHint: "Komisyonsuz. Ödemenizi eşleştirebilmemiz için açıklamaya referansı yazın.", holder: "Hesap sahibi", bankName: "Banka", iban: "IBAN", reference: "Referans", copy: "Kopyala", copied: "Kopyalandı ✓", ppPay: "PayPal", ppTitle: "PayPal ile öde", ppHint: "{1} hesabına PayPal ile {0} ödersiniz (kart veya PayPal bakiyesi).",
     },
   };
   const LANGS = ["en", "ar", "tr"];
@@ -281,6 +285,14 @@
 
   // ---------- كشف الحساب ----------
   const fmtIban = (v) => String(v || "").replace(/(.{4})/g, "$1 ").trim();
+  // رابط PayPal.me بالمبلغ والعملة: https://paypal.me/USER/25.50EUR
+  const ppUrl = (user, amount, cur) => {
+    let dig = 2;
+    try { dig = new Intl.NumberFormat("en", { style: "currency", currency: cur }).resolvedOptions().maximumFractionDigits; } catch {}
+    return `https://paypal.me/${encodeURIComponent(user)}/${Number(amount).toFixed(dig)}${encodeURIComponent(String(cur || "").toUpperCase())}`;
+  };
+  const ppBtn = (user, amount, cur, big) =>
+    `<a class="pp no-print${big ? " big" : ""}" href="${esc(ppUrl(user, amount, cur))}" target="_blank" rel="noopener">${big ? t("ppTitle") : t("ppPay")}</a>`;
   function renderBank(cardId, bank, ref) {
     const card = $(cardId);
     card.classList.toggle("hidden", !bank);
@@ -327,8 +339,10 @@
       const pill = it.direction === "we_owe" ? `<span class="pill ok">${t("credit")}</span>`
         : settled ? `<span class="pill ok">${t("paidPill")}</span>`
         : it.overdue ? `<span class="pill late">${t("latePill")}</span>` : "<span></span>";
-      const btn = it.direction === "you_owe" && !settled && (it.pay_url || d.can_pay)
-        ? `<button class="small no-print" type="button" data-pay="${esc(it.id)}">${t("pay")}</button>` : "";
+      const due = it.direction === "you_owe" && !settled;
+      const btn = `<span class="acts">` +
+        (due && (it.pay_url || d.can_pay) ? `<button class="small no-print" type="button" data-pay="${esc(it.id)}">${t("pay")}</button>` : "") +
+        (due && d.paypal ? ppBtn(d.paypal, it.remaining, it.currency, false) : "") + `</span>`;
       return `<div class="inv${settled ? " settled" : ""}">
         <div class="t">${esc(it.note || "—")}</div><div class="amt">${money(it.remaining, it.currency)}</div>
         <div class="m">${t("due")}: ${fmtDate(it.due_date)}</div>
@@ -394,6 +408,13 @@
     const plan = planRows(q);
     $("planCard").classList.toggle("hidden", plan.length < 2);
     renderBank("qBankCard", q.status === "declined" ? null : q.bank, q.number);
+    const qpp = $("qPayPal");
+    const showPP = !!q.paypal && q.status === "accepted";
+    qpp.classList.toggle("hidden", !showPP);
+    if (showPP) {
+      const firstAmt = plan[0] ? plan[0].amount : q.total_milli / 1000;
+      qpp.innerHTML = `<h2>${t("ppTitle")}</h2><p class="muted" style="margin-top:-6px">${esc(t("ppHint", money(firstAmt, q.currency), q.business || "GT-DAYN"))}</p>` + ppBtn(q.paypal, firstAmt, q.currency, true);
+    }
     $("plan").innerHTML = plan.map((p) => `<tr><td>${p.n}</td><td>${fmtDate(p.due)}</td><td class="num">${money(p.amount, q.currency)}</td></tr>`).join("");
 
     const ban = $("qBanner");
