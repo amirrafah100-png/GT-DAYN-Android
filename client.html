@@ -166,7 +166,7 @@
     <div class="row no-print"><button class="ghost" type="button" onclick="print()" data-i18n="print">Print / PDF</button></div>
   </section>
 </main>
-<footer data-i18n="footer">Secure link · powered by GT-DAYN</footer>
+<footer><span data-i18n="footer">Secure link · powered by GT-DAYN</span> · <a id="lnkTerms" href="terms.html" style="color:inherit">Terms</a> · <a id="lnkPriv" href="privacy.html" style="color:inherit">Privacy</a></footer>
 
 <script>
 (() => {
@@ -258,6 +258,9 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
     $("signName").placeholder = t("namePh");
+    $("lnkTerms").textContent = { en: "Terms", ar: "الشروط", tr: "Koşullar" }[lang];
+    $("lnkPriv").textContent = { en: "Privacy", ar: "الخصوصية", tr: "Gizlilik" }[lang];
+    $("lnkTerms").href = "terms.html?lang=" + lang; $("lnkPriv").href = "privacy.html?lang=" + lang;
     $("langBtn").textContent = { en: "العربية", ar: "Türkçe", tr: "English" }[lang];
     if (data) render();
   }
