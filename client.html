@@ -120,6 +120,57 @@
     <div class="row no-print"><button class="ghost" type="button" onclick="print()" data-i18n="print">Print / PDF</button></div>
   </section>
 
+  <!-- ===== نموذج طلب شراء/مصروف للموظف ===== -->
+  <section id="prform" class="hidden">
+    <div class="card">
+      <h2 data-i18n="prTitle">Purchase / expense request</h2>
+      <p class="muted" style="margin-top:-6px" data-i18n="prHint">Your manager will review it and you'll be told the decision.</p>
+      <div id="prDone" class="banner good hidden"></div>
+      <div id="prFields" class="bank">
+        <div class="row" role="radiogroup">
+          <label class="pill"><input type="radio" name="prKind" value="purchase" checked> <span data-i18n="prPurchase">Purchase</span></label>
+          <label class="pill"><input type="radio" name="prKind" value="expense"> <span data-i18n="prExpense">Expense</span></label>
+        </div>
+        <input id="prName" autocomplete="name" maxlength="80" data-ph="prNamePh">
+        <input id="prWhat" maxlength="120" data-ph="prWhatPh">
+        <div class="row">
+          <input id="prAmount" inputmode="decimal" style="flex:2;min-width:0" data-ph="prAmountPh">
+          <input id="prCur" maxlength="3" style="flex:1;min-width:0;text-transform:uppercase" value="TRY">
+        </div>
+        <input id="prSupplier" maxlength="120" data-ph="prSupplierPh">
+        <div class="row">
+          <input id="prBranch" maxlength="80" style="flex:1;min-width:0" data-ph="prBranchPh">
+          <input id="prCC" maxlength="80" style="flex:1;min-width:0" data-ph="prCCPh">
+        </div>
+        <textarea id="prDesc" maxlength="1000" rows="3" style="font:inherit;border-radius:12px;border:1px solid var(--line);padding:10px 14px;background:var(--card);color:var(--ink)" data-ph="prDescPh"></textarea>
+        <button type="button" id="prSend" data-i18n="prSend">Send request</button>
+        <p class="err" id="prErr"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== موافقة المدير ===== -->
+  <section id="approve" class="hidden">
+    <div class="card">
+      <div id="apBanner"></div>
+      <h2 style="margin-bottom:2px"><span id="apKind"></span> <span id="apNum" class="muted"></span></h2>
+      <div class="muted" id="apWho"></div>
+      <div class="kpi" style="margin:14px 0"><div class="label" id="apTitle"></div><div class="val" id="apAmount"></div></div>
+      <div class="bank" id="apRows"></div>
+    </div>
+    <div class="card no-print" id="apDecide">
+      <h2 data-i18n="apDecideTitle">Your decision</h2>
+      <input id="apName" autocomplete="name" maxlength="80" style="width:100%;margin-bottom:8px" data-ph="apNamePh">
+      <input id="apNote" maxlength="500" style="width:100%;margin-bottom:12px" data-ph="apNotePh">
+      <div class="row">
+        <button type="button" id="apYes" data-i18n="apApprove">Approve</button>
+        <span style="flex:1"></span>
+        <button type="button" class="danger" id="apNo" data-i18n="apReject">Reject</button>
+      </div>
+      <p class="err" id="apErr"></p>
+    </div>
+  </section>
+
   <!-- ===== عرض السعر ===== -->
   <section id="quote" class="hidden">
     <div class="card">
@@ -191,6 +242,12 @@
       accepted: "Accepted and signed by {0} on {1}. Thank you!", declined: "This quote was declined.", expired: "This quote has expired. Ask for an updated one.",
       viewStatement: "View your statement & pay", failed: "Something went wrong. Please try again.", noPay: "Online payment isn't enabled yet — contact the sender.",
       vat: "VAT {0}", footer: "Secure link · powered by GT-DAYN", noItems: "Nothing here yet.",
+      prTitle: "Purchase / expense request", prHint: "Your manager will review it and you'll be told the decision.", prPurchase: "Purchase", prExpense: "Expense",
+      prNamePh: "Your name", prWhatPh: "What is it for?", prAmountPh: "Amount", prSupplierPh: "Supplier (optional)", prBranchPh: "Branch (optional)", prCCPh: "Department (optional)",
+      prDescPh: "Details (optional)", prSend: "Send request", prSent: "Request {0} sent ✓ Your manager has been notified.", prNeed: "Please fill your name, what it's for and the amount.",
+      apPurchase: "Purchase request", apExpense: "Expense request", apFrom: "From {0} · {1}", apSupplier: "Supplier", apBranch: "Branch", apCC: "Department", apDesc: "Details",
+      apDecideTitle: "Your decision", apNamePh: "Your name (approver)", apNotePh: "Note (optional)", apApprove: "Approve", apReject: "Reject",
+      apApproved: "Approved by {0} on {1}.", apRejected: "Rejected by {0} on {1}.", apPaid: "Approved and paid.", apNeedName: "Please type your name.", apConfirmReject: "Reject this request?",
       bankTitle: "Pay by bank transfer", bankHint: "No fees. Use the reference so we can match your payment.", holder: "Account holder", bankName: "Bank", iban: "IBAN", reference: "Reference", copy: "Copy", copied: "Copied ✓", ppPay: "PayPal", ppTitle: "Pay with PayPal", ppHint: "Pays {0} to {1} via PayPal (card or PayPal balance).",
     },
     ar: {
@@ -206,6 +263,12 @@
       accepted: "تمت الموافقة والتوقيع باسم {0} بتاريخ {1}. شكراً لك!", declined: "تم رفض هذا العرض.", expired: "انتهت صلاحية هذا العرض. اطلب عرضاً محدّثاً.",
       viewStatement: "اعرض كشف حسابك وادفع", failed: "حدث خطأ، حاول مرة أخرى.", noPay: "الدفع الإلكتروني غير مفعّل بعد — تواصل مع المرسل.",
       vat: "الرقم الضريبي {0}", footer: "رابط آمن · GT-DAYN", noItems: "لا يوجد شيء بعد.",
+      prTitle: "طلب شراء / مصروف", prHint: "سيراجعه مديرك وتصلك النتيجة.", prPurchase: "شراء", prExpense: "مصروف",
+      prNamePh: "اسمك", prWhatPh: "ما الغرض؟", prAmountPh: "المبلغ", prSupplierPh: "المورّد (اختياري)", prBranchPh: "الفرع (اختياري)", prCCPh: "القسم (اختياري)",
+      prDescPh: "تفاصيل (اختياري)", prSend: "إرسال الطلب", prSent: "تم إرسال الطلب {0} ✓ وتم إعلام المدير.", prNeed: "اكتب اسمك والغرض والمبلغ من فضلك.",
+      apPurchase: "طلب شراء", apExpense: "طلب مصروف", apFrom: "من {0} · {1}", apSupplier: "المورّد", apBranch: "الفرع", apCC: "القسم", apDesc: "التفاصيل",
+      apDecideTitle: "قرارك", apNamePh: "اسمك (المعتمِد)", apNotePh: "ملاحظة (اختياري)", apApprove: "موافقة", apReject: "رفض",
+      apApproved: "تمت الموافقة من {0} بتاريخ {1}.", apRejected: "رُفض من {0} بتاريخ {1}.", apPaid: "تمت الموافقة والصرف.", apNeedName: "اكتب اسمك من فضلك.", apConfirmReject: "رفض هذا الطلب؟",
       bankTitle: "الدفع بتحويل بنكي", bankHint: "بدون عمولة. اكتب المرجع في وصف التحويل حتى نطابق دفعتك.", holder: "اسم صاحب الحساب", bankName: "البنك", iban: "IBAN", reference: "المرجع", copy: "نسخ", copied: "تم النسخ ✓", ppPay: "PayPal", ppTitle: "الدفع عبر PayPal", ppHint: "تدفع {0} إلى {1} عبر PayPal (بطاقة أو رصيد PayPal).",
     },
     tr: {
@@ -221,6 +284,12 @@
       accepted: "{0} tarafından {1} tarihinde onaylandı ve imzalandı. Teşekkürler!", declined: "Bu teklif reddedildi.", expired: "Bu teklifin süresi doldu. Güncel bir teklif isteyin.",
       viewStatement: "Ekstrenizi görün ve ödeyin", failed: "Bir şeyler ters gitti. Tekrar deneyin.", noPay: "Çevrimiçi ödeme henüz etkin değil — gönderenle iletişime geçin.",
       vat: "VKN {0}", footer: "Güvenli bağlantı · GT-DAYN", noItems: "Henüz bir şey yok.",
+      prTitle: "Satın alma / gider talebi", prHint: "Yöneticiniz inceleyecek ve sonuç size bildirilecek.", prPurchase: "Satın alma", prExpense: "Gider",
+      prNamePh: "Adınız", prWhatPh: "Ne için?", prAmountPh: "Tutar", prSupplierPh: "Tedarikçi (isteğe bağlı)", prBranchPh: "Şube (isteğe bağlı)", prCCPh: "Departman (isteğe bağlı)",
+      prDescPh: "Ayrıntılar (isteğe bağlı)", prSend: "Talebi gönder", prSent: "{0} numaralı talep gönderildi ✓ Yöneticiniz bilgilendirildi.", prNeed: "Lütfen adınızı, amacı ve tutarı yazın.",
+      apPurchase: "Satın alma talebi", apExpense: "Gider talebi", apFrom: "{0} · {1}", apSupplier: "Tedarikçi", apBranch: "Şube", apCC: "Departman", apDesc: "Ayrıntılar",
+      apDecideTitle: "Kararınız", apNamePh: "Adınız (onaylayan)", apNotePh: "Not (isteğe bağlı)", apApprove: "Onayla", apReject: "Reddet",
+      apApproved: "{0} tarafından {1} tarihinde onaylandı.", apRejected: "{0} tarafından {1} tarihinde reddedildi.", apPaid: "Onaylandı ve ödendi.", apNeedName: "Lütfen adınızı yazın.", apConfirmReject: "Bu talep reddedilsin mi?",
       bankTitle: "Havale / EFT ile öde", bankHint: "Komisyonsuz. Ödemenizi eşleştirebilmemiz için açıklamaya referansı yazın.", holder: "Hesap sahibi", bankName: "Banka", iban: "IBAN", reference: "Referans", copy: "Kopyala", copied: "Kopyalandı ✓", ppPay: "PayPal", ppTitle: "PayPal ile öde", ppHint: "{1} hesabına PayPal ile {0} ödersiniz (kart veya PayPal bakiyesi).",
     },
   };
@@ -262,6 +331,7 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
     $("signName").placeholder = t("namePh");
+    document.querySelectorAll("[data-ph]").forEach((el) => (el.placeholder = t(el.dataset.ph)));
     $("lnkTerms").textContent = { en: "Terms", ar: "الشروط", tr: "Koşullar" }[lang];
     $("lnkPriv").textContent = { en: "Privacy", ar: "الخصوصية", tr: "Gizlilik" }[lang];
     $("lnkTerms").href = "terms.html?lang=" + lang; $("lnkPriv").href = "privacy.html?lang=" + lang;
@@ -275,7 +345,7 @@
   };
 
   function show(id) {
-    ["loading", "invalid", "statement", "quote"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
+    ["loading", "invalid", "statement", "quote", "prform", "approve"].forEach((s) => $(s).classList.toggle("hidden", s !== id));
   }
   function header(biz, vat) {
     $("biz").textContent = biz || "GT-DAYN";
@@ -485,19 +555,86 @@
   $("acceptBtn").onclick = () => submit(true);
   $("declineBtn").onclick = () => submit(false);
 
+  // ---------- طلب الموظف ----------
+  let prToken = null, apToken = null;
+  function renderPrForm() {
+    header(data.business, "");
+    try { const c = localStorage.getItem("gtdayn_pr_cur"); if (c) $("prCur").value = c; const n = localStorage.getItem("gtdayn_pr_name"); if (n && !$("prName").value) $("prName").value = n; } catch {}
+  }
+  $("prSend").onclick = async () => {
+    const amount = Number(String($("prAmount").value).replace(/,/g, "."));
+    const body = {
+      action: "pr_submit", token: prToken, kind: document.querySelector("input[name=prKind]:checked")?.value || "purchase",
+      requester: $("prName").value.trim(), title: $("prWhat").value.trim(), amount, currency: $("prCur").value.trim().toUpperCase(),
+      supplier: $("prSupplier").value.trim(), branch: $("prBranch").value.trim(), cost_center: $("prCC").value.trim(), description: $("prDesc").value.trim(),
+    };
+    $("prErr").textContent = "";
+    if (body.requester.length < 2 || body.title.length < 2 || !(amount > 0)) { $("prErr").textContent = t("prNeed"); return; }
+    $("prSend").disabled = true;
+    try {
+      const r = await api(body);
+      if (r.ok) {
+        try { localStorage.setItem("gtdayn_pr_cur", body.currency); localStorage.setItem("gtdayn_pr_name", body.requester); } catch {}
+        $("prDone").textContent = t("prSent", r.body.number || ""); $("prDone").classList.remove("hidden");
+        ["prWhat", "prAmount", "prSupplier", "prDesc"].forEach((id) => ($(id).value = ""));
+      } else $("prErr").textContent = r.body.error === "bad_currency" ? "USD / EUR / TRY …" : t("failed");
+    } catch { $("prErr").textContent = t("failed"); }
+    $("prSend").disabled = false;
+  };
+
+  // ---------- موافقة المدير ----------
+  function renderApprove() {
+    const r = data;
+    header(r.business, "");
+    $("apKind").textContent = t(r.kind === "expense" ? "apExpense" : "apPurchase");
+    $("apNum").textContent = r.number || "";
+    $("apWho").textContent = t("apFrom", r.requester, fmtDate(r.created_at));
+    $("apTitle").textContent = r.title;
+    $("apAmount").textContent = money(r.amount_milli / 1000, r.currency);
+    const rows = [[t("apSupplier"), r.supplier], [t("apBranch"), r.branch], [t("apCC"), r.cost_center], [t("apDesc"), r.description]].filter(([, v]) => v);
+    $("apRows").innerHTML = rows.map(([k, v]) => `<div class="f"><div class="grow"><div class="k">${esc(k)}</div><div class="v" style="white-space:pre-wrap">${esc(v)}</div></div></div>`).join("");
+    const open = r.status === "pending";
+    $("apDecide").classList.toggle("hidden", !open);
+    const when = fmtDate(r.decided_at);
+    $("apBanner").innerHTML = r.status === "approved" ? `<div class="banner good">${esc(t("apApproved", r.decided_by || "", when))}</div>`
+      : r.status === "rejected" ? `<div class="banner bad">${esc(t("apRejected", r.decided_by || "", when))}</div>`
+      : r.status === "paid" ? `<div class="banner good">${esc(t("apPaid"))}</div>` : "";
+    if (r.decision_note && !open) $("apBanner").innerHTML += `<p class="muted">${esc(r.decision_note)}</p>`;
+    try { const n = localStorage.getItem("gtdayn_ap_name"); if (n && !$("apName").value) $("apName").value = n; } catch {}
+  }
+  async function decide(approve) {
+    const name = $("apName").value.trim();
+    $("apErr").textContent = "";
+    if (name.length < 2) { $("apErr").textContent = t("apNeedName"); $("apName").focus(); return; }
+    if (!approve && !confirm(t("apConfirmReject"))) return;
+    $("apYes").disabled = $("apNo").disabled = true;
+    try {
+      const r = await api({ action: "pr_decide", token: apToken, approve, name, note: $("apNote").value.trim() });
+      try { localStorage.setItem("gtdayn_ap_name", name); } catch {}
+      if (r.ok || r.status === 409) { await load(); return; }
+      $("apErr").textContent = t("failed");
+    } catch { $("apErr").textContent = t("failed"); }
+    $("apYes").disabled = $("apNo").disabled = false;
+  }
+  $("apYes").onclick = () => decide(true);
+  $("apNo").onclick = () => decide(false);
+
   function render() {
     if (mode === "statement") { show("statement"); renderStatement(); }
+    else if (mode === "pr_form") { show("prform"); renderPrForm(); }
+    else if (mode === "pr_view") { show("approve"); renderApprove(); }
     else { show("quote"); renderQuote(); requestAnimationFrame(sizePad); }
   }
 
   async function load() {
     const p = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
-    const s = p.get("s"), q = p.get("q");
-    mode = q ? "quote" : s ? "statement" : null;
+    const s = p.get("s"), q = p.get("q"), rr = p.get("r"), a = p.get("a");
+    mode = q ? "quote" : s ? "statement" : rr ? "pr_form" : a ? "pr_view" : null;
+    prToken = rr; apToken = a;
     if (!mode) { show("invalid"); return; }
     show("loading");
     try {
-      const r = await api({ action: mode, token: q || s });
+      const r = await api({ action: mode, token: q || s || rr || a });
       if (!r.ok) { show("invalid"); return; }
       data = r.body;
       render();
